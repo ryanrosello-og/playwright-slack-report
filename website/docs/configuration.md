@@ -145,6 +145,16 @@ Existing configurations remain unchanged when `artifactLinks` is absent.
 
 The [failure artifacts template](./layout-gallery.md#5-failure-artifacts) includes a screenshot, downloadable source, and reporter and CLI examples.
 
+#### Verify access as a report recipient
+
+A report link can return HTTP 200 after redirecting to a sign-in page. The HTML report and its attachments can also have different access rules.
+
+1. Upload a sample report and attachment to your artifact host.
+2. Open the report URL in a [separate browser session](https://cloudbrowser.tv/browser-in-browser) with no existing session for the artifact host.
+3. If the host requires authentication, sign in with a test account that has the same access as your recipients.
+4. Confirm the report displays the expected test result.
+5. Open an attachment link from the same run. Confirm it returns the attachment file, such as the trace ZIP.
+
 ### **slackOAuthToken**
 
 Instead of providing an environment variable `SLACK_BOT_USER_OAUTH_TOKEN` you can specify the token in the config in the `slackOAuthToken` field.
