@@ -16,7 +16,7 @@ const program = new Command();
 
 program
   .name('playwright-slack-report - cli')
-  .version('1.1.118')
+  .version('1.1.119')
   .description('📦 Send Playwright json results to directly Slack ')
   .option(
     '-c, --config <path>',
