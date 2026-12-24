@@ -9,6 +9,12 @@ These notes cover changes that affect package users from **18 October 2025 to 18
 The newest release appears first. Releases with only internal maintenance changes are omitted.
 Each published entry links to its GitHub release. Older history is available in [all GitHub releases](https://github.com/ryanrosello-og/playwright-slack-report/releases).
 
+## Unreleased
+
+### Fixed
+
+- CLI reports show the error of a failed test that has no code snippet. A timeout no longer starts with `undefined`, and a thrown value that is not an `Error` is no longer replaced by it.
+
 ## 1.1.118 - Released {#v11118}
 
 Version 1.1.118 is published and available.
