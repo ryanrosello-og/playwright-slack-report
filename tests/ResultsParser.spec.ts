@@ -443,7 +443,15 @@ describe('ResultsParser', () => {
       failed: 1,
       flaky: 0,
       skipped: 0,
-      failures: [],
+      failures: [
+        {
+          suite: 'tests/t1.spec.ts',
+          test: 'basic test failure ',
+          failureReason: expect.stringContaining(
+            'Expected string: "Playwright Fail"',
+          ),
+        },
+      ],
       flakyTests: [],
       tests: [
         {

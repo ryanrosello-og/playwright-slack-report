@@ -9,6 +9,15 @@ These notes cover changes that affect package users from **18 October 2025 to 18
 The newest release appears first. Releases with only internal maintenance changes are omitted.
 Each published entry links to its GitHub release. Older history is available in [all GitHub releases](https://github.com/ryanrosello-og/playwright-slack-report/releases).
 
+## Unreleased
+
+### Fixed
+
+- The list of failed tests now matches the failed count in reporter and CLI reports:
+  - The CLI lists failures of projects that have fewer `retries` than the first project.
+  - Failures are listed when `maxFailures` or an interruption stops the run before their retries are used up.
+  - Tests marked with `test.fail()` are listed only when they do not fail as expected.
+
 ## 1.1.118 - Released {#v11118}
 
 Version 1.1.118 is published and available.
