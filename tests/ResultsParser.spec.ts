@@ -519,8 +519,8 @@ describe('ResultsParser', () => {
       'test_data',
       'valid_test_results.json',
     );
-    const resultSummary
-      = await resultsParser.parseFromJsonFile(validTestResults);
+    const resultSummary =
+      await resultsParser.parseFromJsonFile(validTestResults);
     expect(resultSummary.failed).toEqual(3);
     expect(resultSummary.flaky).toEqual(1);
     expect(resultSummary.skipped).toEqual(1);
@@ -539,9 +539,7 @@ describe('ResultsParser', () => {
     try {
       await resultsParser.parseFromJsonFile(validTestResults);
     } catch (error) {
-      expect(error.toString()).toContain(
-        'Error: Failed to parse results',
-      );
+      expect(error.toString()).toContain('Error: Failed to parse results');
     }
   });
 
@@ -552,8 +550,8 @@ describe('ResultsParser', () => {
       'test_data',
       'valid_test_results_complex.json',
     );
-    const resultSummary
-      = await resultsParser.parseFromJsonFile(validTestResults);
+    const resultSummary =
+      await resultsParser.parseFromJsonFile(validTestResults);
     expect(resultSummary.failed).toEqual(1);
     expect(resultSummary.flaky).toEqual(0);
     expect(resultSummary.skipped).toEqual(0);
@@ -610,7 +608,11 @@ describe('ResultsParser', () => {
       },
     ];
 
-    const testResults = await resultsParser.parseTests('Test Suite', mockSpecs, 0);
+    const testResults = await resultsParser.parseTests(
+      'Test Suite',
+      mockSpecs,
+      0,
+    );
 
     // Both results should have effectiveRetries = 1 (max retry attempt)
     expect(testResults).toHaveLength(2);
@@ -650,7 +652,11 @@ describe('ResultsParser', () => {
       },
     ];
 
-    const testResults = await resultsParser.parseTests('Test Suite', mockSpecs, 0);
+    const testResults = await resultsParser.parseTests(
+      'Test Suite',
+      mockSpecs,
+      0,
+    );
 
     // Should have retries = 0 (max retry attempt = 0, global retries = 0)
     expect(testResults).toHaveLength(1);
@@ -682,7 +688,11 @@ describe('ResultsParser', () => {
       },
     ];
 
-    const testResults = await resultsParser.parseTests('Test Suite', mockSpecs, 3);
+    const testResults = await resultsParser.parseTests(
+      'Test Suite',
+      mockSpecs,
+      3,
+    );
 
     // Should use global retries (3) since it's higher than max retry attempt (0)
     expect(testResults).toHaveLength(1);
@@ -715,7 +725,11 @@ describe('ResultsParser', () => {
       },
     ];
 
-    const testResults = await resultsParser.parseTests('Test Suite', mockSpecs, 0);
+    const testResults = await resultsParser.parseTests(
+      'Test Suite',
+      mockSpecs,
+      0,
+    );
 
     expect(testResults).toHaveLength(1);
     expect(testResults[0].file).toBe('example.spec.ts');
@@ -746,7 +760,11 @@ describe('ResultsParser', () => {
       },
     ];
 
-    const testResults = await resultsParser.parseTests('Edge Suite', mockSpecs, 0);
+    const testResults = await resultsParser.parseTests(
+      'Edge Suite',
+      mockSpecs,
+      0,
+    );
 
     expect(testResults).toHaveLength(1);
     expect(testResults[0].file).toBeUndefined();
@@ -786,7 +804,11 @@ describe('ResultsParser', () => {
       },
     ];
 
-    const testResults = await resultsParser.parseTests('Edge Suite', mockSpecs, 0);
+    const testResults = await resultsParser.parseTests(
+      'Edge Suite',
+      mockSpecs,
+      0,
+    );
 
     expect(testResults).toHaveLength(1);
     expect(testResults[0].file).toBeUndefined();
@@ -798,64 +820,70 @@ describe('ResultsParser', () => {
     const resultsParser = new ResultsParser();
 
     // Add a flaky test (failed on retry 0, passed on retry 1) using parseTestSuite
-    await resultsParser.parseTestSuite({
-      title: 'Flaky Suite',
-      specs: [
-        {
-          title: 'Flaky Test',
-          tests: [
-            {
-              projectName: 'chrome',
-              results: [
-                {
-                  retry: 0,
-                  status: 'failed',
-                  duration: 1000,
-                  startTime: '2023-01-01T00:00:00.000Z',
-                  error: {
-                    snippet: 'Test failed on first attempt',
-                    stack: 'Error stack trace',
+    await resultsParser.parseTestSuite(
+      {
+        title: 'Flaky Suite',
+        specs: [
+          {
+            title: 'Flaky Test',
+            tests: [
+              {
+                projectName: 'chrome',
+                results: [
+                  {
+                    retry: 0,
+                    status: 'failed',
+                    duration: 1000,
+                    startTime: '2023-01-01T00:00:00.000Z',
+                    error: {
+                      snippet: 'Test failed on first attempt',
+                      stack: 'Error stack trace',
+                    },
                   },
-                },
-                {
-                  retry: 1,
-                  status: 'passed',
-                  duration: 1000,
-                  startTime: '2023-01-01T00:00:01.000Z',
-                },
-              ],
-            },
-          ],
-        },
-      ],
-    }, 1);
+                  {
+                    retry: 1,
+                    status: 'passed',
+                    duration: 1000,
+                    startTime: '2023-01-01T00:00:01.000Z',
+                  },
+                ],
+              },
+            ],
+          },
+        ],
+      },
+      1,
+    );
 
     // Add a true failure (failed on final retry)
-    await resultsParser.parseTestSuite({
-      title: 'Failed Suite',
-      specs: [
-        {
-          title: 'Failed Test',
-          tests: [
-            {
-              projectName: 'chrome',
-              results: [
-                {
-                  retry: 0,
-                  status: 'failed',
-                  duration: 1000,
-                  startTime: '2023-01-01T00:00:00.000Z',
-                  error: {
-                    snippet: 'Test failed permanently',
-                    stack: 'Error stack trace',
+    await resultsParser.parseTestSuite(
+      {
+        title: 'Failed Suite',
+        specs: [
+          {
+            title: 'Failed Test',
+            tests: [
+              {
+                projectName: 'chrome',
+                results: [
+                  {
+                    retry: 0,
+                    status: 'failed',
+                    duration: 1000,
+                    startTime: '2023-01-01T00:00:00.000Z',
+                    error: {
+                      snippet: 'Test failed permanently',
+                      stack: 'Error stack trace',
+                    },
                   },
-                },
-              ],
-            },
-          ],
-        },
-      ],
-    }, 0);
+                ],
+              },
+            ],
+          },
+        ],
+      },
+      0,
+    );
 
     const failures = await resultsParser.getFailures();
 
@@ -870,41 +898,44 @@ describe('ResultsParser', () => {
     const resultsParser = new ResultsParser();
 
     // Add a test that failed on its final retry attempt using parseTestSuite
-    await resultsParser.parseTestSuite({
-      title: 'Retry Suite',
-      specs: [
-        {
-          title: 'Eventually Failed Test',
-          tests: [
-            {
-              projectName: 'chrome',
-              results: [
-                {
-                  retry: 0,
-                  status: 'failed',
-                  duration: 1000,
-                  startTime: '2023-01-01T00:00:00.000Z',
-                  error: {
-                    snippet: 'First failure',
-                    stack: 'Error stack trace 1',
+    await resultsParser.parseTestSuite(
+      {
+        title: 'Retry Suite',
+        specs: [
+          {
+            title: 'Eventually Failed Test',
+            tests: [
+              {
+                projectName: 'chrome',
+                results: [
+                  {
+                    retry: 0,
+                    status: 'failed',
+                    duration: 1000,
+                    startTime: '2023-01-01T00:00:00.000Z',
+                    error: {
+                      snippet: 'First failure',
+                      stack: 'Error stack trace 1',
+                    },
                   },
-                },
-                {
-                  retry: 1,
-                  status: 'failed',
-                  duration: 1000,
-                  startTime: '2023-01-01T00:00:01.000Z',
-                  error: {
-                    snippet: 'Final failure',
-                    stack: 'Error stack trace 2',
+                  {
+                    retry: 1,
+                    status: 'failed',
+                    duration: 1000,
+                    startTime: '2023-01-01T00:00:01.000Z',
+                    error: {
+                      snippet: 'Final failure',
+                      stack: 'Error stack trace 2',
+                    },
                   },
-                },
-              ],
-            },
-          ],
-        },
-      ],
-    }, 1);
+                ],
+              },
+            ],
+          },
+        ],
+      },
+      1,
+    );
 
     const failures = await resultsParser.getFailures();
 
@@ -919,116 +950,122 @@ describe('ResultsParser', () => {
     const resultsParser = new ResultsParser();
 
     // Add multiple flaky tests (failed then passed)
-    await resultsParser.parseTestSuite({
-      title: 'Flaky Tests Suite',
-      specs: [
-        {
-          title: 'Flaky Test 1',
-          tests: [
-            {
-              projectName: 'chrome',
-              results: [
-                {
-                  retry: 0,
-                  status: 'failed',
-                  duration: 1000,
-                  startTime: '2023-01-01T00:00:00.000Z',
-                  error: {
-                    snippet: 'Flaky test 1 failed on first attempt',
-                    stack: 'Error: Flaky failure 1',
+    await resultsParser.parseTestSuite(
+      {
+        title: 'Flaky Tests Suite',
+        specs: [
+          {
+            title: 'Flaky Test 1',
+            tests: [
+              {
+                projectName: 'chrome',
+                results: [
+                  {
+                    retry: 0,
+                    status: 'failed',
+                    duration: 1000,
+                    startTime: '2023-01-01T00:00:00.000Z',
+                    error: {
+                      snippet: 'Flaky test 1 failed on first attempt',
+                      stack: 'Error: Flaky failure 1',
+                    },
                   },
-                },
-                {
-                  retry: 1,
-                  status: 'passed',
-                  duration: 1200,
-                  startTime: '2023-01-01T00:00:01.000Z',
-                },
-              ],
-            },
-          ],
-        },
-        {
-          title: 'Flaky Test 2',
-          tests: [
-            {
-              projectName: 'chrome',
-              results: [
-                {
-                  retry: 0,
-                  status: 'failed',
-                  duration: 800,
-                  startTime: '2023-01-01T00:00:02.000Z',
-                  error: {
-                    snippet: 'Flaky test 2 failed on first attempt',
-                    stack: 'Error: Flaky failure 2',
+                  {
+                    retry: 1,
+                    status: 'passed',
+                    duration: 1200,
+                    startTime: '2023-01-01T00:00:01.000Z',
                   },
-                },
-                {
-                  retry: 1,
-                  status: 'passed',
-                  duration: 900,
-                  startTime: '2023-01-01T00:00:03.000Z',
-                },
-              ],
-            },
-          ],
-        },
-        {
-          title: 'Flaky Test 3',
-          tests: [
-            {
-              projectName: 'firefox',
-              results: [
-                {
-                  retry: 0,
-                  status: 'failed',
-                  duration: 1500,
-                  startTime: '2023-01-01T00:00:04.000Z',
-                  error: {
-                    snippet: 'Flaky test 3 failed on first attempt',
-                    stack: 'Error: Flaky failure 3',
+                ],
+              },
+            ],
+          },
+          {
+            title: 'Flaky Test 2',
+            tests: [
+              {
+                projectName: 'chrome',
+                results: [
+                  {
+                    retry: 0,
+                    status: 'failed',
+                    duration: 800,
+                    startTime: '2023-01-01T00:00:02.000Z',
+                    error: {
+                      snippet: 'Flaky test 2 failed on first attempt',
+                      stack: 'Error: Flaky failure 2',
+                    },
                   },
-                },
-                {
-                  retry: 1,
-                  status: 'passed',
-                  duration: 1100,
-                  startTime: '2023-01-01T00:00:05.000Z',
-                },
-              ],
-            },
-          ],
-        },
-      ],
-    }, 1);
+                  {
+                    retry: 1,
+                    status: 'passed',
+                    duration: 900,
+                    startTime: '2023-01-01T00:00:03.000Z',
+                  },
+                ],
+              },
+            ],
+          },
+          {
+            title: 'Flaky Test 3',
+            tests: [
+              {
+                projectName: 'firefox',
+                results: [
+                  {
+                    retry: 0,
+                    status: 'failed',
+                    duration: 1500,
+                    startTime: '2023-01-01T00:00:04.000Z',
+                    error: {
+                      snippet: 'Flaky test 3 failed on first attempt',
+                      stack: 'Error: Flaky failure 3',
+                    },
+                  },
+                  {
+                    retry: 1,
+                    status: 'passed',
+                    duration: 1100,
+                    startTime: '2023-01-01T00:00:05.000Z',
+                  },
+                ],
+              },
+            ],
+          },
+        ],
+      },
+      1,
+    );
 
     // Add one real failure that failed on its final retry
-    await resultsParser.parseTestSuite({
-      title: 'Real Failure Suite',
-      specs: [
-        {
-          title: 'Permanently Failed Test',
-          tests: [
-            {
-              projectName: 'safari',
-              results: [
-                {
-                  retry: 0,
-                  status: 'failed',
-                  duration: 2000,
-                  startTime: '2023-01-01T00:00:06.000Z',
-                  error: {
-                    snippet: 'This test always fails permanently',
-                    stack: 'Error: Permanent failure\n    at test.js:15:10',
+    await resultsParser.parseTestSuite(
+      {
+        title: 'Real Failure Suite',
+        specs: [
+          {
+            title: 'Permanently Failed Test',
+            tests: [
+              {
+                projectName: 'safari',
+                results: [
+                  {
+                    retry: 0,
+                    status: 'failed',
+                    duration: 2000,
+                    startTime: '2023-01-01T00:00:06.000Z',
+                    error: {
+                      snippet: 'This test always fails permanently',
+                      stack: 'Error: Permanent failure\n    at test.js:15:10',
+                    },
                   },
-                },
-              ],
-            },
-          ],
-        },
-      ],
-    }, 0);
+                ],
+              },
+            ],
+          },
+        ],
+      },
+      0,
+    );
 
     const failures = await resultsParser.getFailures();
 
@@ -1036,7 +1073,9 @@ describe('ResultsParser', () => {
     expect(failures).toHaveLength(1);
     expect(failures[0].test).toBe('Permanently Failed Test [safari]');
     expect(failures[0].suite).toBe('Real Failure Suite');
-    expect(failures[0].failureReason).toContain('This test always fails permanently');
+    expect(failures[0].failureReason).toContain(
+      'This test always fails permanently',
+    );
 
     // Verify none of the flaky tests are included
     const flakyTest1 = failures.find((f) => f.test.includes('Flaky Test 1'));
