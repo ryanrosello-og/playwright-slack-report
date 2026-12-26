@@ -2,7 +2,7 @@
   "dependencies": {
     "@slack/web-api": "^8.2.0",
     "@slack/webhook": "^8.0.2",
-    "commander": "^15.0.0",
+    "commander": "^15.1.0",
     "https-proxy-agent": "^9.1.0",
     "undici": "^8.12.4",
     "zod": "^4.6.7"
