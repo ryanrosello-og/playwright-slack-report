@@ -13,6 +13,7 @@ Each published entry links to its GitHub release. Older history is available in 
 
 ### Fixed
 
+- CLI reports show the error of a failed test that has no code snippet. A timeout no longer starts with `undefined`, and a thrown value that is not an `Error` is no longer replaced by it.
 - The list of failed tests now matches the failed count in reporter and CLI reports:
   - The CLI lists failures of projects that have fewer `retries` than the first project.
   - Failures are listed when `maxFailures` or an interruption stops the run before their retries are used up.
