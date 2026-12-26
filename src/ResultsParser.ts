@@ -51,6 +51,9 @@ export default class ResultsParser {
 
   private flakyTests = new Map<string, FlakyTest>();
 
+  // Last completed attempt of each test, by suite title and test identity.
+  private finalAttempts = new Map<string, Map<string, testResult>>();
+
   private runErrors: string[] = [];
 
   private runStatus?: RunStatus;
@@ -304,25 +307,20 @@ export default class ResultsParser {
   async getFailures(): Promise<Array<failure>> {
     const failures: Array<failure> = [];
     for (const suite of this.result) {
-      for (const test of suite.testSuite.tests) {
-        if (
-          test.status === 'failed' ||
-          test.status === 'timedOut' ||
-          test.expectedStatus === 'failed'
-        ) {
-          // only flag as failed if the last attempt has failed
-          if (test.retries === test.retry) {
-            const artifacts = resolveArtifactLinks(
-              test.attachments,
-              this.artifactLinks,
-            );
-            failures.push({
-              suite: test.suiteName,
-              test: ResultsParser.getTestName(test),
-              failureReason: test.reason,
-              ...(artifacts.length > 0 ? { artifacts } : {}),
-            });
-          }
+      for (const test of this.finalAttempts
+        .get(suite.testSuite.title)
+        ?.values() ?? []) {
+        if (test.status !== (test.expectedStatus ?? 'passed')) {
+          const artifacts = resolveArtifactLinks(
+            test.attachments,
+            this.artifactLinks,
+          );
+          failures.push({
+            suite: test.suiteName,
+            test: ResultsParser.getTestName(test),
+            failureReason: test.reason,
+            ...(artifacts.length > 0 ? { artifacts } : {}),
+          });
         }
       }
     }
@@ -341,8 +339,24 @@ export default class ResultsParser {
     return testName;
   }
 
+  // The configured retries do not identify the final attempt: they can differ
+  // per project, and maxFailures can stop a run before they are used up.
+  // Like Playwright, ignore attempts that were skipped or interrupted.
+  private recordFinalAttempts(suiteTitle: string, tests: testResult[]) {
+    const attempts = this.finalAttempts.get(suiteTitle) ?? new Map();
+    this.finalAttempts.set(suiteTitle, attempts);
+    for (const test of tests) {
+      if (test.status === 'skipped' || test.status === 'interrupted') continue;
+      const identity = this.testIdentity(test);
+      if (test.retry >= (attempts.get(identity)?.retry ?? 0)) {
+        attempts.set(identity, test);
+      }
+    }
+  }
+
   updateResults(data: { testSuite: any }) {
     if (data.testSuite.tests.length > 0) {
+      this.recordFinalAttempts(data.testSuite.title, data.testSuite.tests);
       const resIndex = this.result.findIndex(
         (res) => res.testSuite.title === data.testSuite.title,
       );
