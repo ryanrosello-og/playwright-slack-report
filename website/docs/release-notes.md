@@ -5,11 +5,13 @@ toc_min_heading_level: 2
 toc_max_heading_level: 2
 ---
 
-These notes cover changes that affect package users from **18 October 2025 to 18 October 2026**.
+These notes cover changes that affect package users from **26 December 2025 to 26 December 2026**.
 The newest release appears first. Releases with only internal maintenance changes are omitted.
 Each published entry links to its GitHub release. Older history is available in [all GitHub releases](https://github.com/ryanrosello-og/playwright-slack-report/releases).
 
-## Unreleased
+## 1.1.120 - Unreleased {#v11120}
+
+Version 1.1.120 is prepared for release. It is not yet published.
 
 ### Fixed
 
