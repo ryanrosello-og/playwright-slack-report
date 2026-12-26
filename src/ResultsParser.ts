@@ -219,9 +219,7 @@ export default class ResultsParser {
             endedAt: new Date(
               new Date(result.startTime).getTime() + result.duration,
             ).toISOString(),
-            reason: result.error
-              ? this.getFailure(result.error.snippet, result.error.stack)
-              : '',
+            reason: result.error ? this.getFailure(result.error) : '',
             attachments: result.attachments,
             expectedStatus,
             tags: spec.tags,
@@ -236,9 +234,18 @@ export default class ResultsParser {
     return testResults;
   }
 
-  getFailure(snippet: string, stack: string) {
-    const fullError = `${snippet}\r\n${stack || ''}`;
-    return this.cleanseReason(fullError);
+  // Playwright omits the snippet when an error has no source location, such as a
+  // timeout. When the thrown value is not an Error, it reports only that value.
+  getFailure(error: {
+    message?: string;
+    stack?: string;
+    value?: string;
+    snippet?: string;
+  }) {
+    const details = error.stack || error.message || error.value || '';
+    return this.cleanseReason(
+      error.snippet ? `${error.snippet}\r\n${details}` : details,
+    );
   }
 
   getExpectedFailure(test: any) {
